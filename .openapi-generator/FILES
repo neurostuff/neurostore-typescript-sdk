@@ -6,11 +6,15 @@ common.ts
 configuration.ts
 docs/AnalysisBase.md
 docs/AnalysisCommon.md
+docs/AnalysisContrastCell.md
+docs/AnalysisContrastCellConditionsInner.md
+docs/AnalysisContrastCellGroupsInner.md
 docs/AnalysisFeatures.md
 docs/AnalysisFeaturesAcquisitions.md
 docs/AnalysisFeaturesContrast.md
 docs/AnalysisFeaturesContrastKey.md
 docs/AnalysisFeaturesContrastPositive.md
+docs/AnalysisFeaturesContrastShared.md
 docs/AnalysisFeaturesCoordinateSets.md
 docs/AnalysisFeaturesDesign.md
 docs/AnalysisFeaturesDetails.md
@@ -31,6 +35,7 @@ docs/AnalysisQueryAcquisitions.md
 docs/AnalysisQueryBoolean.md
 docs/AnalysisQueryBooleanOneOf.md
 docs/AnalysisQueryContrast.md
+docs/AnalysisQueryContrastShared.md
 docs/AnalysisQueryContrastSide.md
 docs/AnalysisQueryContrastSideOneOf.md
 docs/AnalysisQueryCoordinateSets.md

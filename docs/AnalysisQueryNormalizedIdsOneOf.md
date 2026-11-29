@@ -8,7 +8,6 @@ Name | Type | Description | Notes
 **ids** | [**AnalysisQueryStrings**](AnalysisQueryStrings.md) |  | [optional] [default to undefined]
 **all** | [**AnalysisQueryIds**](AnalysisQueryIds.md) |  | [optional] [default to undefined]
 **none** | [**AnalysisQueryIds**](AnalysisQueryIds.md) |  | [optional] [default to undefined]
-**descendants** | **boolean** | Whether an id also matches the terms below it in its vocabulary. | [optional] [default to true]
 **when_unmapped** | **string** |  | [optional] [default to WhenUnmappedEnum_Exclude]
 **when_silent** | [**AnalysisQueryWhenSilent**](AnalysisQueryWhenSilent.md) |  | [optional] [default to undefined]
 
@@ -21,7 +20,6 @@ const instance: AnalysisQueryNormalizedIdsOneOf = {
     ids,
     all,
     none,
-    descendants,
     when_unmapped,
     when_silent,
 };
