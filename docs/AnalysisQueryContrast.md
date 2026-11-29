@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **positive** | [**AnalysisQueryContrastSide**](AnalysisQueryContrastSide.md) |  | [optional] [default to undefined]
 **negative** | [**AnalysisQueryContrastSide**](AnalysisQueryContrastSide.md) |  | [optional] [default to undefined]
-**shared** | [**AnalysisQueryContrastShared**](AnalysisQueryContrastShared.md) |  | [optional] [default to undefined]
+**held** | [**AnalysisQueryContrastHeld**](AnalysisQueryContrastHeld.md) |  | [optional] [default to undefined]
 **key** | [**AnalysisQueryNormalizedIds**](AnalysisQueryNormalizedIds.md) |  | [optional] [default to undefined]
 **kind** | [**AnalysisQueryValue**](AnalysisQueryValue.md) |  | [optional] [default to undefined]
 **measure** | [**AnalysisQueryValue**](AnalysisQueryValue.md) |  | [optional] [default to undefined]
@@ -23,7 +23,7 @@ import { AnalysisQueryContrast } from './api';
 const instance: AnalysisQueryContrast = {
     positive,
     negative,
-    shared,
+    held,
     key,
     kind,
     measure,

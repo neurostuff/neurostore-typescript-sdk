@@ -160,7 +160,7 @@ export interface AnalysisFeaturesContrast {
     'measure'?: string;
     'baseline_type'?: string;
     'direction'?: string;
-    'shared'?: AnalysisFeaturesContrastShared;
+    'held'?: AnalysisFeaturesContrastHeld;
     /**
      * The cells of the effect, resolved from the record: which way each entered the contrast, the model term and level, and what the level carries. 
      */
@@ -177,6 +177,9 @@ export const AnalysisFeaturesContrastGroupsEnum = {
 
 export type AnalysisFeaturesContrastGroupsEnum = typeof AnalysisFeaturesContrastGroupsEnum[keyof typeof AnalysisFeaturesContrastGroupsEnum];
 
+export interface AnalysisFeaturesContrastHeld {
+    'facet'?: Array<string>;
+}
 export interface AnalysisFeaturesContrastKey {
     'ids'?: Array<string>;
 }
@@ -187,9 +190,6 @@ export interface AnalysisFeaturesContrastPositive {
     'medical_condition'?: AnalysisFeaturesContrastKey;
     'timepoint'?: Array<string>;
     'arm_kind'?: Array<string>;
-    'facet'?: Array<string>;
-}
-export interface AnalysisFeaturesContrastShared {
     'facet'?: Array<string>;
 }
 export interface AnalysisFeaturesCoordinateSets {
@@ -354,7 +354,7 @@ export interface AnalysisQueryBooleanOneOf {
 export interface AnalysisQueryContrast {
     'positive'?: AnalysisQueryContrastSide;
     'negative'?: AnalysisQueryContrastSide;
-    'shared'?: AnalysisQueryContrastShared;
+    'held'?: AnalysisQueryContrastHeld;
     'key'?: AnalysisQueryNormalizedIds;
     'kind'?: AnalysisQueryValue;
     'measure'?: AnalysisQueryValue;
@@ -363,9 +363,9 @@ export interface AnalysisQueryContrast {
     'groups'?: AnalysisQueryText;
 }
 /**
- * Criteria on what both sides of the contrast carry: `facet` is a condition atom or kind that cells on the positive and on the negative side both have. 
+ * Criteria on what the contrast holds fixed: `facet` is a condition atom or kind that both sides\' cells carry, that a cell held fixed for both sides carries, or that is true of every condition of the analysis\'s tasks, and that is not a difference between the sides. 
  */
-export interface AnalysisQueryContrastShared {
+export interface AnalysisQueryContrastHeld {
     'facet'?: AnalysisQueryValue;
 }
 /**
@@ -12899,7 +12899,7 @@ export const AnalysisTermsGetFieldEnum = {
     ArmKind: 'arm_kind',
     ContrastPositiveFacet: 'contrast_positive_facet',
     ContrastNegativeFacet: 'contrast_negative_facet',
-    ContrastSharedFacet: 'contrast_shared_facet',
+    ContrastHeldFacet: 'contrast_held_facet',
     Species: 'species',
     SpatialScope: 'spatial_scope',
     MeasureType: 'measure_type',
