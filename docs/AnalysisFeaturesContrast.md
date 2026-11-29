@@ -7,7 +7,6 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **key** | [**AnalysisFeaturesContrastKey**](AnalysisFeaturesContrastKey.md) |  | [optional] [default to undefined]
 **kind** | **string** |  | [optional] [default to undefined]
-**measure** | **string** |  | [optional] [default to undefined]
 **baseline_type** | **string** |  | [optional] [default to undefined]
 **direction** | **string** |  | [optional] [default to undefined]
 **held** | [**AnalysisFeaturesContrastHeld**](AnalysisFeaturesContrastHeld.md) |  | [optional] [default to undefined]
@@ -24,7 +23,6 @@ import { AnalysisFeaturesContrast } from './api';
 const instance: AnalysisFeaturesContrast = {
     key,
     kind,
-    measure,
     baseline_type,
     direction,
     held,

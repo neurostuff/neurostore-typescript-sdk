@@ -10,7 +10,6 @@ Name | Type | Description | Notes
 **held** | [**AnalysisQueryContrastHeld**](AnalysisQueryContrastHeld.md) |  | [optional] [default to undefined]
 **key** | [**AnalysisQueryNormalizedIds**](AnalysisQueryNormalizedIds.md) |  | [optional] [default to undefined]
 **kind** | [**AnalysisQueryValue**](AnalysisQueryValue.md) |  | [optional] [default to undefined]
-**measure** | [**AnalysisQueryValue**](AnalysisQueryValue.md) |  | [optional] [default to undefined]
 **baseline_type** | [**AnalysisQueryValue**](AnalysisQueryValue.md) |  | [optional] [default to undefined]
 **direction** | [**AnalysisQueryValue**](AnalysisQueryValue.md) |  | [optional] [default to undefined]
 **groups** | [**AnalysisQueryText**](AnalysisQueryText.md) |  | [optional] [default to undefined]
@@ -26,7 +25,6 @@ const instance: AnalysisQueryContrast = {
     held,
     key,
     kind,
-    measure,
     baseline_type,
     direction,
     groups,
