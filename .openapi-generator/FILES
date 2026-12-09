@@ -157,6 +157,7 @@ docs/PipelineList.md
 docs/PipelineRunProvenance.md
 docs/PipelineRunProvenanceSchema.md
 docs/PipelineStudyResult.md
+docs/PipelineStudyResultFileInputs.md
 docs/PipelineStudyResultList.md
 docs/PipelineStudyResultPost.md
 docs/PipelineStudyResultSearch.md
