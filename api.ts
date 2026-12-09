@@ -2176,10 +2176,20 @@ export interface PipelineStudyResult {
     'base_study_id'?: string;
     'config_id'?: string;
     'date_executed'?: string;
-    'file_inputs'?: object;
+    'file_inputs'?: PipelineStudyResultFileInputs | null;
+    /**
+     * A stored coordinate parse\'s own parse_id, or the parse a study_schema extraction record read.
+     */
+    'parse_id'?: string | null;
     'result_data'?: object;
     'status'?: string;
 }
+/**
+ * @type PipelineStudyResultFileInputs
+ * The pipeline\'s inputs; a study_schema record lists the parse and parsed paper it read.
+ */
+export type PipelineStudyResultFileInputs = Array<object> | object;
+
 export interface PipelineStudyResultList {
     'results'?: Array<PipelineStudyResult>;
     'metadata'?: Metadata;
@@ -7368,11 +7378,12 @@ export const StoreApiAxiosParamCreator = function (configuration?: Configuration
          * @param {Array<string>} [pipelineConfig] Filter results by pipeline config content. Format: \&quot;PipelineName[:version]:config_path&#x3D;value\&quot;. Examples:   - \&quot;TestPipeline:1.0.0:preprocessing.smoothing&#x3D;8\&quot; (specific version)   - \&quot;TestPipeline:model.type&#x3D;linear\&quot; (latest version)  Config path supports array notation with [], regex search with ~, and comparisons with &#x3D;, &gt;, &lt;, &gt;&#x3D;, &lt;&#x3D;. 
          * @param {Array<string>} [featureDisplay] Filter results by pipeline name and optionally version. Format: \&quot;pipeline_name[:version]\&quot;. Examples:   - \&quot;TestPipeline\&quot; (all results from pipeline)   - \&quot;TestPipeline:1.0.0\&quot; (results from specific version) Multiple values can be provided to get results from multiple pipelines/versions. 
          * @param {Array<string>} [studyId] Filter results by base study ID
+         * @param {Array<string>} [parseId] Filter results by coordinate parse: a stored parse (its own parse_id) and the extraction records read from it. 
          * @param {string} [version] Filter results by pipeline config version
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        pipelineStudyResultsGet: async (paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, version?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        pipelineStudyResultsGet: async (paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, parseId?: Array<string>, version?: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/pipeline-study-results/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -7407,6 +7418,10 @@ export const StoreApiAxiosParamCreator = function (configuration?: Configuration
 
             if (studyId) {
                 localVarQueryParameter['study_id'] = studyId;
+            }
+
+            if (parseId) {
+                localVarQueryParameter['parse_id'] = parseId;
             }
 
             if (version !== undefined) {
@@ -7536,12 +7551,13 @@ export const StoreApiAxiosParamCreator = function (configuration?: Configuration
          * @param {Array<string>} [pipelineConfig] Filter results by pipeline config content. Format: \&quot;PipelineName[:version]:config_path&#x3D;value\&quot;. Examples:   - \&quot;TestPipeline:1.0.0:preprocessing.smoothing&#x3D;8\&quot; (specific version)   - \&quot;TestPipeline:model.type&#x3D;linear\&quot; (latest version)  Config path supports array notation with [], regex search with ~, and comparisons with &#x3D;, &gt;, &lt;, &gt;&#x3D;, &lt;&#x3D;. 
          * @param {Array<string>} [featureDisplay] Filter results by pipeline name and optionally version. Format: \&quot;pipeline_name[:version]\&quot;. Examples:   - \&quot;TestPipeline\&quot; (all results from pipeline)   - \&quot;TestPipeline:1.0.0\&quot; (results from specific version) Multiple values can be provided to get results from multiple pipelines/versions. 
          * @param {Array<string>} [studyId] Filter results by base study ID
+         * @param {Array<string>} [parseId] Filter results by coordinate parse: a stored parse (its own parse_id) and the extraction records read from it. 
          * @param {string} [version] Filter results by pipeline config version
          * @param {PipelineStudyResultPost} [pipelineStudyResultPost] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        pipelineStudyResultsPost: async (paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, version?: string, pipelineStudyResultPost?: PipelineStudyResultPost, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        pipelineStudyResultsPost: async (paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, parseId?: Array<string>, version?: string, pipelineStudyResultPost?: PipelineStudyResultPost, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/pipeline-study-results/`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -7576,6 +7592,10 @@ export const StoreApiAxiosParamCreator = function (configuration?: Configuration
 
             if (studyId) {
                 localVarQueryParameter['study_id'] = studyId;
+            }
+
+            if (parseId) {
+                localVarQueryParameter['parse_id'] = parseId;
             }
 
             if (version !== undefined) {
@@ -9955,12 +9975,13 @@ export const StoreApiFp = function(configuration?: Configuration) {
          * @param {Array<string>} [pipelineConfig] Filter results by pipeline config content. Format: \&quot;PipelineName[:version]:config_path&#x3D;value\&quot;. Examples:   - \&quot;TestPipeline:1.0.0:preprocessing.smoothing&#x3D;8\&quot; (specific version)   - \&quot;TestPipeline:model.type&#x3D;linear\&quot; (latest version)  Config path supports array notation with [], regex search with ~, and comparisons with &#x3D;, &gt;, &lt;, &gt;&#x3D;, &lt;&#x3D;. 
          * @param {Array<string>} [featureDisplay] Filter results by pipeline name and optionally version. Format: \&quot;pipeline_name[:version]\&quot;. Examples:   - \&quot;TestPipeline\&quot; (all results from pipeline)   - \&quot;TestPipeline:1.0.0\&quot; (results from specific version) Multiple values can be provided to get results from multiple pipelines/versions. 
          * @param {Array<string>} [studyId] Filter results by base study ID
+         * @param {Array<string>} [parseId] Filter results by coordinate parse: a stored parse (its own parse_id) and the extraction records read from it. 
          * @param {string} [version] Filter results by pipeline config version
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async pipelineStudyResultsGet(paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, version?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PipelineStudyResultList>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.pipelineStudyResultsGet(paginate, featureFilter, featureFlatten, pipelineConfig, featureDisplay, studyId, version, options);
+        async pipelineStudyResultsGet(paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, parseId?: Array<string>, version?: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PipelineStudyResultList>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pipelineStudyResultsGet(paginate, featureFilter, featureFlatten, pipelineConfig, featureDisplay, studyId, parseId, version, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['StoreApi.pipelineStudyResultsGet']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -10014,13 +10035,14 @@ export const StoreApiFp = function(configuration?: Configuration) {
          * @param {Array<string>} [pipelineConfig] Filter results by pipeline config content. Format: \&quot;PipelineName[:version]:config_path&#x3D;value\&quot;. Examples:   - \&quot;TestPipeline:1.0.0:preprocessing.smoothing&#x3D;8\&quot; (specific version)   - \&quot;TestPipeline:model.type&#x3D;linear\&quot; (latest version)  Config path supports array notation with [], regex search with ~, and comparisons with &#x3D;, &gt;, &lt;, &gt;&#x3D;, &lt;&#x3D;. 
          * @param {Array<string>} [featureDisplay] Filter results by pipeline name and optionally version. Format: \&quot;pipeline_name[:version]\&quot;. Examples:   - \&quot;TestPipeline\&quot; (all results from pipeline)   - \&quot;TestPipeline:1.0.0\&quot; (results from specific version) Multiple values can be provided to get results from multiple pipelines/versions. 
          * @param {Array<string>} [studyId] Filter results by base study ID
+         * @param {Array<string>} [parseId] Filter results by coordinate parse: a stored parse (its own parse_id) and the extraction records read from it. 
          * @param {string} [version] Filter results by pipeline config version
          * @param {PipelineStudyResultPost} [pipelineStudyResultPost] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async pipelineStudyResultsPost(paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, version?: string, pipelineStudyResultPost?: PipelineStudyResultPost, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PipelineStudyResultList>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.pipelineStudyResultsPost(paginate, featureFilter, featureFlatten, pipelineConfig, featureDisplay, studyId, version, pipelineStudyResultPost, options);
+        async pipelineStudyResultsPost(paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, parseId?: Array<string>, version?: string, pipelineStudyResultPost?: PipelineStudyResultPost, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<PipelineStudyResultList>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.pipelineStudyResultsPost(paginate, featureFilter, featureFlatten, pipelineConfig, featureDisplay, studyId, parseId, version, pipelineStudyResultPost, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['StoreApi.pipelineStudyResultsPost']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -11180,12 +11202,13 @@ export const StoreApiFactory = function (configuration?: Configuration, basePath
          * @param {Array<string>} [pipelineConfig] Filter results by pipeline config content. Format: \&quot;PipelineName[:version]:config_path&#x3D;value\&quot;. Examples:   - \&quot;TestPipeline:1.0.0:preprocessing.smoothing&#x3D;8\&quot; (specific version)   - \&quot;TestPipeline:model.type&#x3D;linear\&quot; (latest version)  Config path supports array notation with [], regex search with ~, and comparisons with &#x3D;, &gt;, &lt;, &gt;&#x3D;, &lt;&#x3D;. 
          * @param {Array<string>} [featureDisplay] Filter results by pipeline name and optionally version. Format: \&quot;pipeline_name[:version]\&quot;. Examples:   - \&quot;TestPipeline\&quot; (all results from pipeline)   - \&quot;TestPipeline:1.0.0\&quot; (results from specific version) Multiple values can be provided to get results from multiple pipelines/versions. 
          * @param {Array<string>} [studyId] Filter results by base study ID
+         * @param {Array<string>} [parseId] Filter results by coordinate parse: a stored parse (its own parse_id) and the extraction records read from it. 
          * @param {string} [version] Filter results by pipeline config version
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        pipelineStudyResultsGet(paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, version?: string, options?: RawAxiosRequestConfig): AxiosPromise<PipelineStudyResultList> {
-            return localVarFp.pipelineStudyResultsGet(paginate, featureFilter, featureFlatten, pipelineConfig, featureDisplay, studyId, version, options).then((request) => request(axios, basePath));
+        pipelineStudyResultsGet(paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, parseId?: Array<string>, version?: string, options?: RawAxiosRequestConfig): AxiosPromise<PipelineStudyResultList> {
+            return localVarFp.pipelineStudyResultsGet(paginate, featureFilter, featureFlatten, pipelineConfig, featureDisplay, studyId, parseId, version, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -11227,13 +11250,14 @@ export const StoreApiFactory = function (configuration?: Configuration, basePath
          * @param {Array<string>} [pipelineConfig] Filter results by pipeline config content. Format: \&quot;PipelineName[:version]:config_path&#x3D;value\&quot;. Examples:   - \&quot;TestPipeline:1.0.0:preprocessing.smoothing&#x3D;8\&quot; (specific version)   - \&quot;TestPipeline:model.type&#x3D;linear\&quot; (latest version)  Config path supports array notation with [], regex search with ~, and comparisons with &#x3D;, &gt;, &lt;, &gt;&#x3D;, &lt;&#x3D;. 
          * @param {Array<string>} [featureDisplay] Filter results by pipeline name and optionally version. Format: \&quot;pipeline_name[:version]\&quot;. Examples:   - \&quot;TestPipeline\&quot; (all results from pipeline)   - \&quot;TestPipeline:1.0.0\&quot; (results from specific version) Multiple values can be provided to get results from multiple pipelines/versions. 
          * @param {Array<string>} [studyId] Filter results by base study ID
+         * @param {Array<string>} [parseId] Filter results by coordinate parse: a stored parse (its own parse_id) and the extraction records read from it. 
          * @param {string} [version] Filter results by pipeline config version
          * @param {PipelineStudyResultPost} [pipelineStudyResultPost] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        pipelineStudyResultsPost(paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, version?: string, pipelineStudyResultPost?: PipelineStudyResultPost, options?: RawAxiosRequestConfig): AxiosPromise<PipelineStudyResultList> {
-            return localVarFp.pipelineStudyResultsPost(paginate, featureFilter, featureFlatten, pipelineConfig, featureDisplay, studyId, version, pipelineStudyResultPost, options).then((request) => request(axios, basePath));
+        pipelineStudyResultsPost(paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, parseId?: Array<string>, version?: string, pipelineStudyResultPost?: PipelineStudyResultPost, options?: RawAxiosRequestConfig): AxiosPromise<PipelineStudyResultList> {
+            return localVarFp.pipelineStudyResultsPost(paginate, featureFilter, featureFlatten, pipelineConfig, featureDisplay, studyId, parseId, version, pipelineStudyResultPost, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -12346,12 +12370,13 @@ export class StoreApi extends BaseAPI {
      * @param {Array<string>} [pipelineConfig] Filter results by pipeline config content. Format: \&quot;PipelineName[:version]:config_path&#x3D;value\&quot;. Examples:   - \&quot;TestPipeline:1.0.0:preprocessing.smoothing&#x3D;8\&quot; (specific version)   - \&quot;TestPipeline:model.type&#x3D;linear\&quot; (latest version)  Config path supports array notation with [], regex search with ~, and comparisons with &#x3D;, &gt;, &lt;, &gt;&#x3D;, &lt;&#x3D;. 
      * @param {Array<string>} [featureDisplay] Filter results by pipeline name and optionally version. Format: \&quot;pipeline_name[:version]\&quot;. Examples:   - \&quot;TestPipeline\&quot; (all results from pipeline)   - \&quot;TestPipeline:1.0.0\&quot; (results from specific version) Multiple values can be provided to get results from multiple pipelines/versions. 
      * @param {Array<string>} [studyId] Filter results by base study ID
+     * @param {Array<string>} [parseId] Filter results by coordinate parse: a stored parse (its own parse_id) and the extraction records read from it. 
      * @param {string} [version] Filter results by pipeline config version
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public pipelineStudyResultsGet(paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, version?: string, options?: RawAxiosRequestConfig) {
-        return StoreApiFp(this.configuration).pipelineStudyResultsGet(paginate, featureFilter, featureFlatten, pipelineConfig, featureDisplay, studyId, version, options).then((request) => request(this.axios, this.basePath));
+    public pipelineStudyResultsGet(paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, parseId?: Array<string>, version?: string, options?: RawAxiosRequestConfig) {
+        return StoreApiFp(this.configuration).pipelineStudyResultsGet(paginate, featureFilter, featureFlatten, pipelineConfig, featureDisplay, studyId, parseId, version, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -12397,13 +12422,14 @@ export class StoreApi extends BaseAPI {
      * @param {Array<string>} [pipelineConfig] Filter results by pipeline config content. Format: \&quot;PipelineName[:version]:config_path&#x3D;value\&quot;. Examples:   - \&quot;TestPipeline:1.0.0:preprocessing.smoothing&#x3D;8\&quot; (specific version)   - \&quot;TestPipeline:model.type&#x3D;linear\&quot; (latest version)  Config path supports array notation with [], regex search with ~, and comparisons with &#x3D;, &gt;, &lt;, &gt;&#x3D;, &lt;&#x3D;. 
      * @param {Array<string>} [featureDisplay] Filter results by pipeline name and optionally version. Format: \&quot;pipeline_name[:version]\&quot;. Examples:   - \&quot;TestPipeline\&quot; (all results from pipeline)   - \&quot;TestPipeline:1.0.0\&quot; (results from specific version) Multiple values can be provided to get results from multiple pipelines/versions. 
      * @param {Array<string>} [studyId] Filter results by base study ID
+     * @param {Array<string>} [parseId] Filter results by coordinate parse: a stored parse (its own parse_id) and the extraction records read from it. 
      * @param {string} [version] Filter results by pipeline config version
      * @param {PipelineStudyResultPost} [pipelineStudyResultPost] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public pipelineStudyResultsPost(paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, version?: string, pipelineStudyResultPost?: PipelineStudyResultPost, options?: RawAxiosRequestConfig) {
-        return StoreApiFp(this.configuration).pipelineStudyResultsPost(paginate, featureFilter, featureFlatten, pipelineConfig, featureDisplay, studyId, version, pipelineStudyResultPost, options).then((request) => request(this.axios, this.basePath));
+    public pipelineStudyResultsPost(paginate?: boolean, featureFilter?: Array<string>, featureFlatten?: boolean, pipelineConfig?: Array<string>, featureDisplay?: Array<string>, studyId?: Array<string>, parseId?: Array<string>, version?: string, pipelineStudyResultPost?: PipelineStudyResultPost, options?: RawAxiosRequestConfig) {
+        return StoreApiFp(this.configuration).pipelineStudyResultsPost(paginate, featureFilter, featureFlatten, pipelineConfig, featureDisplay, studyId, parseId, version, pipelineStudyResultPost, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
