@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **user** | **string** | the owner\&#39;s external id | [optional] [default to undefined]
 **name** | **string** | the owner\&#39;s display name | [optional] [default to undefined]
 **scopes** | **Set&lt;string&gt;** | &#x60;read&#x60; allows GET requests; &#x60;write&#x60; allows every method. | [optional] [default to undefined]
+**id** | **string** | the key\&#39;s id, as Compose records it in agent activity | [optional] [default to undefined]
 
 ## Example
 
@@ -18,6 +19,7 @@ const instance: ApiKeyIntrospection = {
     user,
     name,
     scopes,
+    id,
 };
 ```
 
