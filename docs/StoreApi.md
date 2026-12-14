@@ -3222,6 +3222,7 @@ let featureFlatten: boolean; // (optional) (default to undefined)
 let pipelineConfig: Array<string>; //Filter results by pipeline config content. Format: \"PipelineName[:version]:config_path=value\". Examples:   - \"TestPipeline:1.0.0:preprocessing.smoothing=8\" (specific version)   - \"TestPipeline:model.type=linear\" (latest version)  Config path supports array notation with [], regex search with ~, and comparisons with =, >, <, >=, <=.  (optional) (default to undefined)
 let featureDisplay: Array<string>; //Filter results by pipeline name and optionally version. Format: \"pipeline_name[:version]\". Examples:   - \"TestPipeline\" (all results from pipeline)   - \"TestPipeline:1.0.0\" (results from specific version) Multiple values can be provided to get results from multiple pipelines/versions.  (optional) (default to undefined)
 let studyId: Array<string>; //Filter results by base study ID (optional) (default to undefined)
+let parseId: Array<string>; //Filter results by coordinate parse: a stored parse (its own parse_id) and the extraction records read from it.  (optional) (default to undefined)
 let version: string; //Filter results by pipeline config version (optional) (default to undefined)
 
 const { status, data } = await apiInstance.pipelineStudyResultsGet(
@@ -3231,6 +3232,7 @@ const { status, data } = await apiInstance.pipelineStudyResultsGet(
     pipelineConfig,
     featureDisplay,
     studyId,
+    parseId,
     version
 );
 ```
@@ -3245,6 +3247,7 @@ const { status, data } = await apiInstance.pipelineStudyResultsGet(
 | **pipelineConfig** | **Array&lt;string&gt;** | Filter results by pipeline config content. Format: \&quot;PipelineName[:version]:config_path&#x3D;value\&quot;. Examples:   - \&quot;TestPipeline:1.0.0:preprocessing.smoothing&#x3D;8\&quot; (specific version)   - \&quot;TestPipeline:model.type&#x3D;linear\&quot; (latest version)  Config path supports array notation with [], regex search with ~, and comparisons with &#x3D;, &gt;, &lt;, &gt;&#x3D;, &lt;&#x3D;.  | (optional) defaults to undefined|
 | **featureDisplay** | **Array&lt;string&gt;** | Filter results by pipeline name and optionally version. Format: \&quot;pipeline_name[:version]\&quot;. Examples:   - \&quot;TestPipeline\&quot; (all results from pipeline)   - \&quot;TestPipeline:1.0.0\&quot; (results from specific version) Multiple values can be provided to get results from multiple pipelines/versions.  | (optional) defaults to undefined|
 | **studyId** | **Array&lt;string&gt;** | Filter results by base study ID | (optional) defaults to undefined|
+| **parseId** | **Array&lt;string&gt;** | Filter results by coordinate parse: a stored parse (its own parse_id) and the extraction records read from it.  | (optional) defaults to undefined|
 | **version** | [**string**] | Filter results by pipeline config version | (optional) defaults to undefined|
 
 
@@ -3445,6 +3448,7 @@ let featureFlatten: boolean; // (optional) (default to undefined)
 let pipelineConfig: Array<string>; //Filter results by pipeline config content. Format: \"PipelineName[:version]:config_path=value\". Examples:   - \"TestPipeline:1.0.0:preprocessing.smoothing=8\" (specific version)   - \"TestPipeline:model.type=linear\" (latest version)  Config path supports array notation with [], regex search with ~, and comparisons with =, >, <, >=, <=.  (optional) (default to undefined)
 let featureDisplay: Array<string>; //Filter results by pipeline name and optionally version. Format: \"pipeline_name[:version]\". Examples:   - \"TestPipeline\" (all results from pipeline)   - \"TestPipeline:1.0.0\" (results from specific version) Multiple values can be provided to get results from multiple pipelines/versions.  (optional) (default to undefined)
 let studyId: Array<string>; //Filter results by base study ID (optional) (default to undefined)
+let parseId: Array<string>; //Filter results by coordinate parse: a stored parse (its own parse_id) and the extraction records read from it.  (optional) (default to undefined)
 let version: string; //Filter results by pipeline config version (optional) (default to undefined)
 let pipelineStudyResultPost: PipelineStudyResultPost; // (optional)
 
@@ -3455,6 +3459,7 @@ const { status, data } = await apiInstance.pipelineStudyResultsPost(
     pipelineConfig,
     featureDisplay,
     studyId,
+    parseId,
     version,
     pipelineStudyResultPost
 );
@@ -3471,6 +3476,7 @@ const { status, data } = await apiInstance.pipelineStudyResultsPost(
 | **pipelineConfig** | **Array&lt;string&gt;** | Filter results by pipeline config content. Format: \&quot;PipelineName[:version]:config_path&#x3D;value\&quot;. Examples:   - \&quot;TestPipeline:1.0.0:preprocessing.smoothing&#x3D;8\&quot; (specific version)   - \&quot;TestPipeline:model.type&#x3D;linear\&quot; (latest version)  Config path supports array notation with [], regex search with ~, and comparisons with &#x3D;, &gt;, &lt;, &gt;&#x3D;, &lt;&#x3D;.  | (optional) defaults to undefined|
 | **featureDisplay** | **Array&lt;string&gt;** | Filter results by pipeline name and optionally version. Format: \&quot;pipeline_name[:version]\&quot;. Examples:   - \&quot;TestPipeline\&quot; (all results from pipeline)   - \&quot;TestPipeline:1.0.0\&quot; (results from specific version) Multiple values can be provided to get results from multiple pipelines/versions.  | (optional) defaults to undefined|
 | **studyId** | **Array&lt;string&gt;** | Filter results by base study ID | (optional) defaults to undefined|
+| **parseId** | **Array&lt;string&gt;** | Filter results by coordinate parse: a stored parse (its own parse_id) and the extraction records read from it.  | (optional) defaults to undefined|
 | **version** | [**string**] | Filter results by pipeline config version | (optional) defaults to undefined|
 
 
