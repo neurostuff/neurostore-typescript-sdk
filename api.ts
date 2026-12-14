@@ -71,6 +71,52 @@ export const AnalysisCommonOutcomeEnum = {
 
 export type AnalysisCommonOutcomeEnum = typeof AnalysisCommonOutcomeEnum[keyof typeof AnalysisCommonOutcomeEnum];
 
+export interface AnalysisContrastCell {
+    /**
+     * positive or negative for the side the cell entered; null for a cell held fixed.
+     */
+    'sign'?: AnalysisContrastCellSignEnum | null;
+    'term'?: string;
+    'term_type'?: AnalysisContrastCellTermTypeEnum;
+    'level'?: string | null;
+    'label'?: string | null;
+    'conditions'?: Array<AnalysisContrastCellConditionsInner>;
+    'groups'?: Array<AnalysisContrastCellGroupsInner>;
+    'timepoints'?: Array<string>;
+    'arms'?: Array<string>;
+    'regions'?: Array<string>;
+    /**
+     * For a continuous term, the assessment or term the slope is on.
+     */
+    'covariate'?: string | null;
+}
+
+export const AnalysisContrastCellSignEnum = {
+    Positive: 'positive',
+    Negative: 'negative',
+} as const;
+
+export type AnalysisContrastCellSignEnum = typeof AnalysisContrastCellSignEnum[keyof typeof AnalysisContrastCellSignEnum];
+export const AnalysisContrastCellTermTypeEnum = {
+    Categorical: 'categorical',
+    Continuous: 'continuous',
+} as const;
+
+export type AnalysisContrastCellTermTypeEnum = typeof AnalysisContrastCellTermTypeEnum[keyof typeof AnalysisContrastCellTermTypeEnum];
+
+export interface AnalysisContrastCellConditionsInner {
+    'name'?: string;
+    'kind'?: string | null;
+    /**
+     * The condition\'s `condition_atom` entries, `<axis>:<value>`.
+     */
+    'atoms'?: Array<string>;
+}
+export interface AnalysisContrastCellGroupsInner {
+    'name'?: string;
+    'healthy'?: boolean | null;
+    'medical_condition'?: Array<string>;
+}
 /**
  * Only when `detail` is `features`: what the analysis\'s record says, in the shape of the query, each criterion\'s value under its path. A normalized criterion has its mapped `ids` (and `role_ids`, `family_ids`) and the record\'s wording as `text`; a text criterion has the record\'s wording. An item the record is silent on is absent. 
  */
@@ -110,8 +156,14 @@ export interface AnalysisFeaturesAcquisitions {
 }
 export interface AnalysisFeaturesContrast {
     'key'?: AnalysisFeaturesContrastKey;
-    'set'?: AnalysisFeaturesContrastKey;
     'kind'?: string;
+    'baseline_type'?: string;
+    'direction'?: string;
+    'held'?: AnalysisFeaturesContrastHeld;
+    /**
+     * The cells of the effect, resolved from the record: which way each entered the contrast, the model term and level, and what the level carries. 
+     */
+    'cells'?: Array<AnalysisContrastCell>;
     'groups'?: AnalysisFeaturesContrastGroupsEnum;
     'positive'?: AnalysisFeaturesContrastPositive;
     'negative'?: AnalysisFeaturesContrastPositive;
@@ -124,6 +176,9 @@ export const AnalysisFeaturesContrastGroupsEnum = {
 
 export type AnalysisFeaturesContrastGroupsEnum = typeof AnalysisFeaturesContrastGroupsEnum[keyof typeof AnalysisFeaturesContrastGroupsEnum];
 
+export interface AnalysisFeaturesContrastHeld {
+    'facet'?: Array<string>;
+}
 export interface AnalysisFeaturesContrastKey {
     'ids'?: Array<string>;
 }
@@ -298,14 +353,22 @@ export interface AnalysisQueryBooleanOneOf {
 export interface AnalysisQueryContrast {
     'positive'?: AnalysisQueryContrastSide;
     'negative'?: AnalysisQueryContrastSide;
+    'held'?: AnalysisQueryContrastHeld;
     'key'?: AnalysisQueryNormalizedIds;
-    'set'?: AnalysisQueryNormalizedIds;
     'kind'?: AnalysisQueryValue;
+    'baseline_type'?: AnalysisQueryValue;
+    'direction'?: AnalysisQueryValue;
     'groups'?: AnalysisQueryText;
 }
 /**
+ * Criteria on what the contrast holds fixed: `facet` is a condition atom (never a kind) that both sides\' cells carry, that a cell held fixed for both sides carries, or that is true of every condition of the analysis\'s tasks, and that is not a difference between the sides. 
+ */
+export interface AnalysisQueryContrastHeld {
+    'facet'?: AnalysisQueryValue;
+}
+/**
  * @type AnalysisQueryContrastSide
- * Criteria on one side of the contrast: what the cells signed onto it carry, through their factor levels. `name` is the side\'s text (its cells\' labels or levels and their conditions\' names); has_patients, has_healthy and medical_condition read the side\'s groups as the top-level criteria read the analysis\'s; `timepoint` is a timepoint\'s relation_to_intervention, `arm_kind` an arm\'s kind, and `facet` one of the side\'s contrast-key facets (`valence:negative`, `~wording`, a baseline kind such as `fixation`). A text criterion in its place is shorthand for its `name`. 
+ * Criteria on one side of the contrast: what the cells signed onto it carry, through their factor levels. `name` is the side\'s text (its cells\' labels or levels and their conditions\' names); has_patients, has_healthy and medical_condition read the side\'s groups as the top-level criteria read the analysis\'s; `timepoint` is a timepoint\'s relation_to_intervention, `arm_kind` an arm\'s kind, and `facet` one of the side\'s facets: a condition atom (`<axis>:<value>`, as `congruency:incongruent`) or condition kind (`kind:rest`) the cells on this side carry and the other side\'s do not. A text criterion in its place is shorthand for its `name`. 
  */
 export type AnalysisQueryContrastSide = AnalysisQueryContrastSideOneOf | AnalysisQueryText;
 
@@ -454,7 +517,7 @@ export type AnalysisQueryNormalized = AnalysisQueryNormalizedOneOf | AnalysisQue
 
 /**
  * @type AnalysisQueryNormalizedIds
- * Ids (an id, or a list of them, any of which may match), as analysis-query-normalized without text. An analysis whose record states the feature but maps none of it is excluded unless `when_unmapped` is `include`. 
+ * Ids (an id, or a list of them, any of which may match), as analysis-query-normalized without text or descendants: the vocabulary has no hierarchy. An analysis whose record states the feature but maps none of it is excluded unless `when_unmapped` is `include`. 
  */
 export type AnalysisQueryNormalizedIds = AnalysisQueryNormalizedIdsOneOf | AnalysisQueryStrings;
 
@@ -462,10 +525,6 @@ export interface AnalysisQueryNormalizedIdsOneOf {
     'ids'?: AnalysisQueryStrings;
     'all'?: AnalysisQueryIds;
     'none'?: AnalysisQueryIds;
-    /**
-     * Whether an id also matches the terms below it in its vocabulary.
-     */
-    'descendants'?: boolean;
     'when_unmapped'?: AnalysisQueryNormalizedIdsOneOfWhenUnmappedEnum;
     'when_silent'?: AnalysisQueryWhenSilent;
 }
@@ -633,7 +692,10 @@ export interface AnalysisQueryResultResultsInnerAnalysesInner {
      * With `features`, when they were last written. Every re-ingest of the paper rewrites them, changed or not. 
      */
     'updated_at'?: string | null;
-    'features'?: AnalysisFeatures;
+    /**
+     * One item for each of the analysis\'s rows, ordered by the record analysis\'s local id. 
+     */
+    'features'?: Array<AnalysisFeatures>;
 }
 
 export const AnalysisQueryResultResultsInnerAnalysesInnerMatchedByEnum = {
@@ -956,7 +1018,7 @@ export interface AnnotationPipelineExtension {
     'analysis_query'?: AnnotationPipelineExtensionAnalysisQuery;
 }
 /**
- * Run an analysis query over the annotation\'s studyset and write its result into the notes: `column` (boolean) is true for each analysis the query selects and false for every other, and each of `feature_columns` (string) carries that analysis\'s feature, or null where its record says nothing. The annotation\'s `metadata.analysis_queries.<column>` keeps the selection frozen: the canonical query, the selected analysis ids, the normalizers and fits (`mapping_tools`) their features came from, and when. 
+ * Run an analysis query over the annotation\'s studyset and write its result into the notes: `column` (boolean) is true for each analysis the query selects and false for every other, and each of `feature_columns` (string) carries that analysis\'s feature, or null where its record says nothing; an analysis whose rows differ has their distinct values joined by commas. The annotation\'s `metadata.analysis_queries.<column>` keeps the selection frozen: the canonical query, the selected analysis ids, the normalizers and fits (`mapping_tools`) their features came from, and when. 
  */
 export interface AnnotationPipelineExtensionAnalysisQuery {
     'query': AnalysisQuery;
@@ -969,7 +1031,6 @@ export const AnnotationPipelineExtensionAnalysisQueryFeatureColumnsEnum = {
     Task: 'task',
     Contrast: 'contrast',
     ContrastKey: 'contrast_key',
-    ContrastSet: 'contrast_set',
     SpatialScope: 'spatial_scope',
     MeasureType: 'measure_type',
     N: 'n',
@@ -5099,7 +5160,7 @@ export const StoreApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * Runs a query over each pipeline analysis\'s features, read from its paper\'s latest extraction record. Every criterion is optional and criteria combine with AND; a list means any of its values, and `or` takes sub-queries. Text criteria match whole words, case-insensitively, with `*` for any run of characters and `?` for one; a pattern needs three consecutive letters or digits. A normalized criterion (medical_condition, task, contrast.key, contrast.set) takes `ids`, the terms a normalizer mapped the record\'s wording to, which match their descendants (a task family its tasks, a family its contrast keys and sets) unless `descendants` is false, and `text`, a pattern over the wording and the terms\' labels; either may match. Contrast keys and sets are directional: a term with `:reversed` is the contrast stated the other way round. `when_unmapped` decides the analyses whose record states the feature but maps none of it, excluded by default; a healthy group\'s condition, or a value read as an absence, is silent. An analysis whose record is silent on a criterion does not match it unless the criterion says `when_silent: include`. Nothing is stored. The results are the studies with a selected analysis, a page at a time as on the list endpoints (all of them with `paginate: false`), each with as much as `detail` asks for: its selected analyses, how each matched every normalized criterion, and their features; with `funnel` the response also says what each criterion dropped. `base_study_ids` or `study_ids` restrict everything to those papers or studies, so an empty query with them returns their analyses\' features. 
+         * Runs a query over each pipeline analysis\'s features, read from its paper\'s latest extraction record. Every criterion is optional and criteria combine with AND; a list means any of its values, and `or` takes sub-queries. Text criteria match whole words, case-insensitively, with `*` for any run of characters and `?` for one; a pattern needs three consecutive letters or digits. A normalized criterion (medical_condition, task) takes `ids`, the terms a normalizer mapped the record\'s wording to, which match their descendants (a task family its tasks) unless `descendants` is false, and `text`, a pattern over the wording and the terms\' labels; either may match. The contrast\'s identity key (`contrast.key`, study_schema\'s `contrast_identity`: kind, measure, task, baseline type and direction) takes ids only, with no hierarchy. `contrast.kind` and `contrast.direction` are filters on the contrast\'s normalized kind and direction. `when_unmapped` decides the analyses whose record states the feature but maps none of it, excluded by default; a healthy group\'s condition, or a value read as an absence, is silent. An analysis whose record is silent on a criterion does not match it unless the criterion says `when_silent: include`. Nothing is stored. The results are the studies with a selected analysis, a page at a time as on the list endpoints (all of them with `paginate: false`), each with as much as `detail` asks for: its selected analyses, how each matched every normalized criterion, and their features; with `funnel` the response also says what each criterion dropped. An analysis has a row of features for each extraction-record analysis that lists its coordinate sets (usually one, so usually one item in `features`). It matches when any of its rows matches every criterion, and counts once in `analysis_count`, the funnel and the term counts; its `features` list an item for each of its rows. `base_study_ids` or `study_ids` restrict everything to those papers or studies, so an empty query with them returns their analyses\' features. 
          * @summary Select analyses by what their extraction records say
          * @param {AnalysisQueryRequest} [analysisQueryRequest] 
          * @param {*} [options] Override http request option.
@@ -5132,7 +5193,7 @@ export const StoreApiAxiosParamCreator = function (configuration?: Configuration
             };
         },
         /**
-         * Each value of one field across the pipeline analyses\' features, with its label, parent, children and synonyms and how many analyses and papers carry it, most common first. A directional contrast key or set is listed in each direction it occurs in. 
+         * Each value of one field across the pipeline analyses\' features, with its label, parent, children and synonyms and how many analyses and papers carry it, most common first. 
          * @summary The values an analysis query field takes
          * @param {AnalysisTermsGetFieldEnum} field 
          * @param {string} [search] Keep the values whose id, label or a synonym contains this text, case-insensitively. 
@@ -9234,7 +9295,7 @@ export const StoreApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Runs a query over each pipeline analysis\'s features, read from its paper\'s latest extraction record. Every criterion is optional and criteria combine with AND; a list means any of its values, and `or` takes sub-queries. Text criteria match whole words, case-insensitively, with `*` for any run of characters and `?` for one; a pattern needs three consecutive letters or digits. A normalized criterion (medical_condition, task, contrast.key, contrast.set) takes `ids`, the terms a normalizer mapped the record\'s wording to, which match their descendants (a task family its tasks, a family its contrast keys and sets) unless `descendants` is false, and `text`, a pattern over the wording and the terms\' labels; either may match. Contrast keys and sets are directional: a term with `:reversed` is the contrast stated the other way round. `when_unmapped` decides the analyses whose record states the feature but maps none of it, excluded by default; a healthy group\'s condition, or a value read as an absence, is silent. An analysis whose record is silent on a criterion does not match it unless the criterion says `when_silent: include`. Nothing is stored. The results are the studies with a selected analysis, a page at a time as on the list endpoints (all of them with `paginate: false`), each with as much as `detail` asks for: its selected analyses, how each matched every normalized criterion, and their features; with `funnel` the response also says what each criterion dropped. `base_study_ids` or `study_ids` restrict everything to those papers or studies, so an empty query with them returns their analyses\' features. 
+         * Runs a query over each pipeline analysis\'s features, read from its paper\'s latest extraction record. Every criterion is optional and criteria combine with AND; a list means any of its values, and `or` takes sub-queries. Text criteria match whole words, case-insensitively, with `*` for any run of characters and `?` for one; a pattern needs three consecutive letters or digits. A normalized criterion (medical_condition, task) takes `ids`, the terms a normalizer mapped the record\'s wording to, which match their descendants (a task family its tasks) unless `descendants` is false, and `text`, a pattern over the wording and the terms\' labels; either may match. The contrast\'s identity key (`contrast.key`, study_schema\'s `contrast_identity`: kind, measure, task, baseline type and direction) takes ids only, with no hierarchy. `contrast.kind` and `contrast.direction` are filters on the contrast\'s normalized kind and direction. `when_unmapped` decides the analyses whose record states the feature but maps none of it, excluded by default; a healthy group\'s condition, or a value read as an absence, is silent. An analysis whose record is silent on a criterion does not match it unless the criterion says `when_silent: include`. Nothing is stored. The results are the studies with a selected analysis, a page at a time as on the list endpoints (all of them with `paginate: false`), each with as much as `detail` asks for: its selected analyses, how each matched every normalized criterion, and their features; with `funnel` the response also says what each criterion dropped. An analysis has a row of features for each extraction-record analysis that lists its coordinate sets (usually one, so usually one item in `features`). It matches when any of its rows matches every criterion, and counts once in `analysis_count`, the funnel and the term counts; its `features` list an item for each of its rows. `base_study_ids` or `study_ids` restrict everything to those papers or studies, so an empty query with them returns their analyses\' features. 
          * @summary Select analyses by what their extraction records say
          * @param {AnalysisQueryRequest} [analysisQueryRequest] 
          * @param {*} [options] Override http request option.
@@ -9247,7 +9308,7 @@ export const StoreApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * Each value of one field across the pipeline analyses\' features, with its label, parent, children and synonyms and how many analyses and papers carry it, most common first. A directional contrast key or set is listed in each direction it occurs in. 
+         * Each value of one field across the pipeline analyses\' features, with its label, parent, children and synonyms and how many analyses and papers carry it, most common first. 
          * @summary The values an analysis query field takes
          * @param {AnalysisTermsGetFieldEnum} field 
          * @param {string} [search] Keep the values whose id, label or a synonym contains this text, case-insensitively. 
@@ -10608,7 +10669,7 @@ export const StoreApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.analysesPost(analysisRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * Runs a query over each pipeline analysis\'s features, read from its paper\'s latest extraction record. Every criterion is optional and criteria combine with AND; a list means any of its values, and `or` takes sub-queries. Text criteria match whole words, case-insensitively, with `*` for any run of characters and `?` for one; a pattern needs three consecutive letters or digits. A normalized criterion (medical_condition, task, contrast.key, contrast.set) takes `ids`, the terms a normalizer mapped the record\'s wording to, which match their descendants (a task family its tasks, a family its contrast keys and sets) unless `descendants` is false, and `text`, a pattern over the wording and the terms\' labels; either may match. Contrast keys and sets are directional: a term with `:reversed` is the contrast stated the other way round. `when_unmapped` decides the analyses whose record states the feature but maps none of it, excluded by default; a healthy group\'s condition, or a value read as an absence, is silent. An analysis whose record is silent on a criterion does not match it unless the criterion says `when_silent: include`. Nothing is stored. The results are the studies with a selected analysis, a page at a time as on the list endpoints (all of them with `paginate: false`), each with as much as `detail` asks for: its selected analyses, how each matched every normalized criterion, and their features; with `funnel` the response also says what each criterion dropped. `base_study_ids` or `study_ids` restrict everything to those papers or studies, so an empty query with them returns their analyses\' features. 
+         * Runs a query over each pipeline analysis\'s features, read from its paper\'s latest extraction record. Every criterion is optional and criteria combine with AND; a list means any of its values, and `or` takes sub-queries. Text criteria match whole words, case-insensitively, with `*` for any run of characters and `?` for one; a pattern needs three consecutive letters or digits. A normalized criterion (medical_condition, task) takes `ids`, the terms a normalizer mapped the record\'s wording to, which match their descendants (a task family its tasks) unless `descendants` is false, and `text`, a pattern over the wording and the terms\' labels; either may match. The contrast\'s identity key (`contrast.key`, study_schema\'s `contrast_identity`: kind, measure, task, baseline type and direction) takes ids only, with no hierarchy. `contrast.kind` and `contrast.direction` are filters on the contrast\'s normalized kind and direction. `when_unmapped` decides the analyses whose record states the feature but maps none of it, excluded by default; a healthy group\'s condition, or a value read as an absence, is silent. An analysis whose record is silent on a criterion does not match it unless the criterion says `when_silent: include`. Nothing is stored. The results are the studies with a selected analysis, a page at a time as on the list endpoints (all of them with `paginate: false`), each with as much as `detail` asks for: its selected analyses, how each matched every normalized criterion, and their features; with `funnel` the response also says what each criterion dropped. An analysis has a row of features for each extraction-record analysis that lists its coordinate sets (usually one, so usually one item in `features`). It matches when any of its rows matches every criterion, and counts once in `analysis_count`, the funnel and the term counts; its `features` list an item for each of its rows. `base_study_ids` or `study_ids` restrict everything to those papers or studies, so an empty query with them returns their analyses\' features. 
          * @summary Select analyses by what their extraction records say
          * @param {AnalysisQueryRequest} [analysisQueryRequest] 
          * @param {*} [options] Override http request option.
@@ -10618,7 +10679,7 @@ export const StoreApiFactory = function (configuration?: Configuration, basePath
             return localVarFp.analysisQueriesPost(analysisQueryRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * Each value of one field across the pipeline analyses\' features, with its label, parent, children and synonyms and how many analyses and papers carry it, most common first. A directional contrast key or set is listed in each direction it occurs in. 
+         * Each value of one field across the pipeline analyses\' features, with its label, parent, children and synonyms and how many analyses and papers carry it, most common first. 
          * @summary The values an analysis query field takes
          * @param {AnalysisTermsGetFieldEnum} field 
          * @param {string} [search] Keep the values whose id, label or a synonym contains this text, case-insensitively. 
@@ -11727,7 +11788,7 @@ export class StoreApi extends BaseAPI {
     }
 
     /**
-     * Runs a query over each pipeline analysis\'s features, read from its paper\'s latest extraction record. Every criterion is optional and criteria combine with AND; a list means any of its values, and `or` takes sub-queries. Text criteria match whole words, case-insensitively, with `*` for any run of characters and `?` for one; a pattern needs three consecutive letters or digits. A normalized criterion (medical_condition, task, contrast.key, contrast.set) takes `ids`, the terms a normalizer mapped the record\'s wording to, which match their descendants (a task family its tasks, a family its contrast keys and sets) unless `descendants` is false, and `text`, a pattern over the wording and the terms\' labels; either may match. Contrast keys and sets are directional: a term with `:reversed` is the contrast stated the other way round. `when_unmapped` decides the analyses whose record states the feature but maps none of it, excluded by default; a healthy group\'s condition, or a value read as an absence, is silent. An analysis whose record is silent on a criterion does not match it unless the criterion says `when_silent: include`. Nothing is stored. The results are the studies with a selected analysis, a page at a time as on the list endpoints (all of them with `paginate: false`), each with as much as `detail` asks for: its selected analyses, how each matched every normalized criterion, and their features; with `funnel` the response also says what each criterion dropped. `base_study_ids` or `study_ids` restrict everything to those papers or studies, so an empty query with them returns their analyses\' features. 
+     * Runs a query over each pipeline analysis\'s features, read from its paper\'s latest extraction record. Every criterion is optional and criteria combine with AND; a list means any of its values, and `or` takes sub-queries. Text criteria match whole words, case-insensitively, with `*` for any run of characters and `?` for one; a pattern needs three consecutive letters or digits. A normalized criterion (medical_condition, task) takes `ids`, the terms a normalizer mapped the record\'s wording to, which match their descendants (a task family its tasks) unless `descendants` is false, and `text`, a pattern over the wording and the terms\' labels; either may match. The contrast\'s identity key (`contrast.key`, study_schema\'s `contrast_identity`: kind, measure, task, baseline type and direction) takes ids only, with no hierarchy. `contrast.kind` and `contrast.direction` are filters on the contrast\'s normalized kind and direction. `when_unmapped` decides the analyses whose record states the feature but maps none of it, excluded by default; a healthy group\'s condition, or a value read as an absence, is silent. An analysis whose record is silent on a criterion does not match it unless the criterion says `when_silent: include`. Nothing is stored. The results are the studies with a selected analysis, a page at a time as on the list endpoints (all of them with `paginate: false`), each with as much as `detail` asks for: its selected analyses, how each matched every normalized criterion, and their features; with `funnel` the response also says what each criterion dropped. An analysis has a row of features for each extraction-record analysis that lists its coordinate sets (usually one, so usually one item in `features`). It matches when any of its rows matches every criterion, and counts once in `analysis_count`, the funnel and the term counts; its `features` list an item for each of its rows. `base_study_ids` or `study_ids` restrict everything to those papers or studies, so an empty query with them returns their analyses\' features. 
      * @summary Select analyses by what their extraction records say
      * @param {AnalysisQueryRequest} [analysisQueryRequest] 
      * @param {*} [options] Override http request option.
@@ -11738,7 +11799,7 @@ export class StoreApi extends BaseAPI {
     }
 
     /**
-     * Each value of one field across the pipeline analyses\' features, with its label, parent, children and synonyms and how many analyses and papers carry it, most common first. A directional contrast key or set is listed in each direction it occurs in. 
+     * Each value of one field across the pipeline analyses\' features, with its label, parent, children and synonyms and how many analyses and papers carry it, most common first. 
      * @summary The values an analysis query field takes
      * @param {AnalysisTermsGetFieldEnum} field 
      * @param {string} [search] Keep the values whose id, label or a synonym contains this text, case-insensitively. 
@@ -12858,16 +12919,18 @@ export const AnalysisTermsGetFieldEnum = {
     MedicalCondition: 'medical_condition',
     Task: 'task',
     ContrastKey: 'contrast_key',
-    ContrastSet: 'contrast_set',
+    ContrastKind: 'contrast_kind',
+    ContrastBaselineType: 'contrast_baseline_type',
+    ContrastDirection: 'contrast_direction',
     ArmKind: 'arm_kind',
     ContrastPositiveFacet: 'contrast_positive_facet',
     ContrastNegativeFacet: 'contrast_negative_facet',
+    ContrastHeldFacet: 'contrast_held_facet',
     Species: 'species',
     SpatialScope: 'spatial_scope',
     MeasureType: 'measure_type',
     MeasureFamily: 'measure_family',
     DetailsType: 'details_type',
-    EffectKind: 'effect_kind',
     Allocation: 'allocation',
     AssignmentStructure: 'assignment_structure',
     Blinding: 'blinding',
