@@ -12,9 +12,13 @@ docs/AgentActivitySummaryList.md
 docs/AgentDeclared.md
 docs/AnalysisBase.md
 docs/AnalysisCommon.md
+docs/AnalysisContrastCell.md
+docs/AnalysisContrastCellConditionsInner.md
+docs/AnalysisContrastCellGroupsInner.md
 docs/AnalysisFeatures.md
 docs/AnalysisFeaturesAcquisitions.md
 docs/AnalysisFeaturesContrast.md
+docs/AnalysisFeaturesContrastHeld.md
 docs/AnalysisFeaturesContrastKey.md
 docs/AnalysisFeaturesContrastPositive.md
 docs/AnalysisFeaturesCoordinateSets.md
@@ -37,6 +41,7 @@ docs/AnalysisQueryAcquisitions.md
 docs/AnalysisQueryBoolean.md
 docs/AnalysisQueryBooleanOneOf.md
 docs/AnalysisQueryContrast.md
+docs/AnalysisQueryContrastHeld.md
 docs/AnalysisQueryContrastSide.md
 docs/AnalysisQueryContrastSideOneOf.md
 docs/AnalysisQueryCoordinateSets.md
